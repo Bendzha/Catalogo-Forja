@@ -1,122 +1,68 @@
-import { useState, useRef, useEffect } from 'react';
-import { Search, ChevronDown } from 'lucide-react';
+import { categoriasConTotal, todasLasTallas, type Filtros } from '../../utils/catalogo';
 
 interface FilterBarProps {
-  categorias: string[];
-  categoriaActiva: string;
-  onCategoriaChange: (categoria: string) => void;
-  generoActivo: string;
-  onGeneroChange: (genero: string) => void;
-  busqueda: string;
-  onBusquedaChange: (texto: string) => void;
+  filtros: Filtros;
+  onCambio: (cambio: Partial<Filtros>) => void;
 }
 
-const GENEROS = ['Todos', 'Hombre', 'Mujer', 'Unisex'];
+const GENEROS = [
+  { id: '', nombre: 'Todos' },
+  { id: 'Hombre', nombre: 'Hombre' },
+  { id: 'Mujer', nombre: 'Mujer' },
+];
 
-export default function FilterBar({
-  categorias,
-  categoriaActiva,
-  onCategoriaChange,
-  generoActivo,
-  onGeneroChange,
-  busqueda,
-  onBusquedaChange,
-}: FilterBarProps) {
-  const [dropdownAbierto, setDropdownAbierto] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleClickAfuera(e: MouseEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setDropdownAbierto(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickAfuera);
-    return () => document.removeEventListener('mousedown', handleClickAfuera);
-  }, []);
-
-  function seleccionarCategoria(cat: string) {
-    onCategoriaChange(cat);
-    setDropdownAbierto(false);
-  }
+export default function FilterBar({ filtros, onCambio }: FilterBarProps) {
+  const total = categoriasConTotal.reduce((s, c) => s + c.total, 0);
 
   return (
-    <div className="flex flex-col gap-4 mb-8">
-      {/* Buscador */}
-      <div className="relative max-w-md">
-        <Search
-          size={18}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-[#112433]/40"
-        />
-        <input
-          type="text"
-          value={busqueda}
-          onChange={(e) => onBusquedaChange(e.target.value)}
-          placeholder="Buscar producto por nombre..."
-          className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-[#112433]/15 bg-white text-sm
-                     focus:outline-none focus:ring-2 focus:ring-[#0098C9] focus:border-transparent
-                     placeholder:text-[#112433]/40"
-        />
-      </div>
-
-      {/* Filtro de género */}
-      <div className="flex flex-wrap gap-2">
-        {GENEROS.map((genero) => (
-          <button
-            key={genero}
-            onClick={() => onGeneroChange(genero)}
-            className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-colors border
-              ${
-                generoActivo === genero
-                  ? 'bg-[#112433] text-white border-[#112433]'
-                  : 'bg-white text-[#112433] border-[#112433]/15 hover:border-[#112433]/50'
-              }`}
-          >
-            {genero}
-          </button>
-        ))}
-      </div>
-
-      {/* Filtro de categoría - dropdown */}
-      <div className="relative w-fit" ref={dropdownRef}>
-        <button
-          onClick={() => setDropdownAbierto((prev) => !prev)}
-          className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-colors
-            ${
-              categoriaActiva !== 'Todas'
-                ? 'bg-[#0098C9] text-white border-[#0098C9]'
-                : 'bg-white text-[#112433] border-[#112433]/15 hover:border-[#0098C9]/50'
-            }`}
-        >
-          {categoriaActiva === 'Todas' ? 'Categoría' : categoriaActiva}
-          <ChevronDown
-            size={16}
-            className={`transition-transform ${dropdownAbierto ? 'rotate-180' : ''}`}
-          />
-        </button>
-
-        {dropdownAbierto && (
-          <div className="absolute left-0 top-full mt-2 w-56 max-h-72 overflow-y-auto bg-white rounded-lg shadow-lg border border-[#112433]/10 z-20 py-1">
+    <div className="flex flex-col gap-7">
+      <fieldset>
+        <legend className="mb-2 font-bold">Prenda</legend>
+        <div className="grid grid-cols-2 gap-x-4 lg:grid-cols-1">
+          {[{ id: '', nombre: 'Todas', total }, ...categoriasConTotal].map((c) => (
             <button
-              onClick={() => seleccionarCategoria('Todas')}
-              className={`w-full text-left px-4 py-2 text-sm hover:bg-[#F5F9FB] transition-colors
-                ${categoriaActiva === 'Todas' ? 'text-[#0098C9] font-semibold' : 'text-[#112433]'}`}
+              key={c.id}
+              type="button"
+              aria-pressed={filtros.categoria === c.id}
+              onClick={() => onCambio({ categoria: c.id })}
+              className="flex min-h-10 items-center justify-between gap-2 rounded px-2.5 text-left hover:bg-niebla aria-pressed:bg-tinta aria-pressed:font-bold aria-pressed:text-white"
             >
-              Todas las categorías
+              {c.nombre}
+              <span className="text-sm tabular-nums opacity-75">{c.total}</span>
             </button>
-            {categorias.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => seleccionarCategoria(cat)}
-                className={`w-full text-left px-4 py-2 text-sm hover:bg-[#F5F9FB] transition-colors
-                  ${categoriaActiva === cat ? 'text-[#0098C9] font-semibold' : 'text-[#112433]'}`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="mb-2 font-bold">Corte</legend>
+        <div className="grid grid-cols-3 overflow-hidden rounded-md border border-[#7d919e]">
+          {GENEROS.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              aria-pressed={filtros.genero === g.id}
+              onClick={() => onCambio({ genero: g.id })}
+              className="min-h-11 text-sm hover:bg-niebla aria-pressed:bg-tinta aria-pressed:font-bold aria-pressed:text-white"
+            >
+              {g.nombre}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-acero">Hombre y Mujer incluyen las prendas unisex.</p>
+      </fieldset>
+
+      <label className="block">
+        <span className="mb-2 block font-bold">Talla</span>
+        <select className="campo" value={filtros.talla} onChange={(e) => onCambio({ talla: e.target.value })}>
+          <option value="">Todas las tallas</option>
+          {todasLasTallas.map((t) => (
+            <option key={t} value={t}>
+              {t}
+            </option>
+          ))}
+        </select>
+      </label>
     </div>
   );
 }

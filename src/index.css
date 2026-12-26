@@ -1,1 +1,60 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* Colores tomados del logo de ARIAS. Para adaptar el sitio a otra marca basta con cambiarlos aquí. */
+@theme {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-cielo: #0098c9;
+  --color-cielo-hondo: #00638a;
+  --color-tinta: #112433;
+  --color-acero: #4b5f6d;
+  --color-naranja: #fe8900;
+  --color-niebla: #edf3f6;
+  --color-borde: #cbd8df;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 6rem; }
+  body { background: #fff; color: var(--color-tinta); -webkit-font-smoothing: antialiased; }
+  h1, h2 { font-stretch: 118%; font-weight: 800; letter-spacing: -0.02em; line-height: 1.04; text-wrap: balance; }
+  h3 { font-weight: 700; line-height: 1.25; }
+  button:not(:disabled), summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-tinta); outline-offset: 3px; }
+  .sobre-tinta :focus-visible { outline-color: #fff; }
+}
+
+@layer components {
+  .contenedor { width: 100%; max-width: 84rem; margin-inline: auto; padding-inline: clamp(1rem, 4vw, 3rem); }
+  .campo {
+    width: 100%; min-height: 2.875rem; padding: 0.5rem 0.875rem; background: #fff;
+    border: 1px solid #7d919e; border-radius: 6px; font-size: 1rem;
+  }
+  .campo::placeholder { color: #5c707d; }
+  select.campo {
+    appearance: none; padding-right: 2.5rem;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23112433' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 0.875rem center;
+  }
+}
+
+/* Cinta reflectante: el brillo sigue al puntero, igual que la tela real devuelve la luz a quien la mira. */
+@property --luz { syntax: "<percentage>"; inherits: false; initial-value: 68%; }
+
+.cinta {
+  --luz: 68%;
+  height: clamp(2.75rem, 5vw, 4rem);
+  border-block: clamp(0.5rem, 1vw, 0.8rem) solid var(--color-naranja);
+  background:
+    radial-gradient(circle 22rem at var(--luz) 50%, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0) 100%),
+    repeating-linear-gradient(60deg, rgb(17 36 51 / 0.13) 0 1px, transparent 1px 7px),
+    repeating-linear-gradient(-60deg, rgb(17 36 51 / 0.13) 0 1px, transparent 1px 7px),
+    #a3b1b9;
+  animation: encandilar 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.cinta[data-activa] { animation: none; }
+
+@keyframes encandilar { from { --luz: -30%; } to { --luz: 68%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, ::before, ::after { animation: none !important; transition: none !important; }
+}

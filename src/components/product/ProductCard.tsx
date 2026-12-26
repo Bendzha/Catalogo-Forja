@@ -1,71 +1,27 @@
 import { Link } from 'react-router-dom';
 import type { Producto } from '../../data/productos';
-import Badge from '../ui/Badge';
-import { formatCLP, ordenarPorTalla } from '../../utils/format';
+import { rangoPrecio, rangoTallas } from '../../utils/catalogo';
+import { formatCLP } from '../../utils/format';
+import ProductImage from './ProductImage';
 
-interface ProductCardProps {
-  producto: Producto;
-}
-
-export default function ProductCard({ producto }: ProductCardProps) {
-  const precioDesde = Math.min(...producto.variantes.map((v) => v.precio2026));
-  const tallas = ordenarPorTalla(producto.variantes)
-    .map((v) => v.talla)
-    .filter((t): t is string => Boolean(t));
+export default function ProductCard({ producto }: { producto: Producto }) {
+  const { min, max } = rangoPrecio(producto);
 
   return (
-    <div className="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-shadow duration-300 border border-[#112433]/5">
-      <div className="absolute top-3 left-3 z-10">
-        <Badge tone="category">{producto.categoria}</Badge>
+    <li className="group relative flex flex-col">
+      <div className="relative aspect-[4/5] border border-borde bg-white transition-colors group-hover:border-cielo">
+        <ProductImage producto={producto} className="absolute inset-0 h-full w-full p-5 sm:p-7" />
       </div>
-
-      {producto.descuentoPct ? (
-        <div className="absolute top-3 right-3 z-10">
-          <Badge tone="discount">{producto.descuentoPct}%</Badge>
-        </div>
-      ) : null}
-
-      <div className="aspect-4/5 bg-[#DCE6EC] overflow-hidden">
-        <img
-          src={producto.imagen}
-          alt={producto.nombre}
-          loading="lazy"
-          decoding="async"
-          className="w-full h-full object-contain p-3 group-hover:scale-105 transition-transform duration-500"
-          onError={(e) => {
-            (e.target as HTMLImageElement).src =
-              'https://placehold.co/400x500/112433/F5F9FB?text=Sin+imagen';
-          }}
-        />
-      </div>
-
-      <div className="p-4 flex flex-col gap-2">
-        <p className="text-xs font-medium text-[#0098C9] uppercase tracking-wide">
-          {producto.genero}
-        </p>
-        <h3 className="font-semibold text-[#112433] leading-snug line-clamp-2 min-h-[2.6em]">
+      <h3 className="mt-3 text-base">
+        <Link to={`/producto/${producto.id}`} className="after:absolute after:inset-0 group-hover:underline underline-offset-4">
           {producto.nombre}
-        </h3>
-
-        {tallas.length > 0 && (
-          <p className="text-xs text-[#112433]/50">
-            Tallas: {tallas.join(', ')}
-          </p>
-        )}
-
-        <div className="flex items-center justify-between mt-2 pt-3 border-t border-[#112433]/8">
-          <div>
-            <p className="text-[10px] text-[#112433]/50 uppercase tracking-wide">Desde</p>
-            <p className="text-lg font-bold text-[#112433]">{formatCLP(precioDesde)}</p>
-          </div>
-          <Link
-            to={`/producto/${producto.id}`}
-            className="px-4 py-2 rounded-lg bg-[#0098C9] text-white text-sm font-semibold hover:bg-[#0084ae] transition-colors shadow-sm hover:shadow-md"
-          >
-            Ver detalle
-          </Link>
-        </div>
-      </div>
-    </div>
+        </Link>
+      </h3>
+      <p className="mt-1 text-sm text-acero">{rangoTallas(producto)}</p>
+      <p className="mt-auto pt-2 text-lg font-bold tabular-nums">
+        {max > min && <span className="text-sm font-normal text-acero">Desde </span>}
+        {formatCLP(min)}
+      </p>
+    </li>
   );
 }

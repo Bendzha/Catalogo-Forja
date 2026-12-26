@@ -1,20 +1,14 @@
-export function formatCLP(valor: number) {
-  return new Intl.NumberFormat('es-CL', {
-    style: 'currency',
-    currency: 'CLP',
-    maximumFractionDigits: 0,
-  }).format(valor);
-}
+const CLP = new Intl.NumberFormat('es-CL', {
+  style: 'currency',
+  currency: 'CLP',
+  maximumFractionDigits: 0,
+});
 
-export const ORDEN_TALLAS = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'] as const;
-export type Talla = (typeof ORDEN_TALLAS)[number];
+export const formatCLP = (valor: number) => CLP.format(valor);
 
-function posicionTalla(talla: string | null): number {
-  if (!talla) return 999;
-  const idx = ORDEN_TALLAS.indexOf(talla as Talla);
-  return idx === -1 ? 999 : idx;
-}
+export const plural = (n: number, uno: string, varios: string) =>
+  `${n.toLocaleString('es-CL')} ${n === 1 ? uno : varios}`;
 
-export function ordenarPorTalla<T extends { talla: string | null }>(variantes: T[]): T[] {
-  return [...variantes].sort((a, b) => posicionTalla(a.talla) - posicionTalla(b.talla));
-}
+/** Minúsculas y sin tildes, para que "pantalon" encuentre "Pantalón". */
+export const normalizar = (texto: string) =>
+  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

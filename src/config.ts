@@ -1,14 +1,26 @@
-// Número de WhatsApp de contacto (formato: código país + número, sin "+" ni espacios).
-// Se puede sobrescribir con la variable de entorno VITE_WHATSAPP_NUMERO
-// creando un archivo .env en la raíz del proyecto con:
-//   VITE_WHATSAPP_NUMERO=56912345678
-export const WHATSAPP_NUMERO = import.meta.env.VITE_WHATSAPP_NUMERO ?? '56997331565';
+// Datos de la empresa. Todo lo que cambia entre un cliente y otro vive aquí
+// (los colores están en src/index.css y los productos en src/data/productos.ts).
+export const EMPRESA = {
+  nombre: 'ARIAS',
+  bajada: 'Supply & Logistics',
+  logo: '/images/logo-casco.png',
+  responsable: 'José Antonio Arias',
+  telefono: '+56 9 9733 1565',
+  horario: 'Lunes a viernes, 9:00 a 18:00',
+} as const;
 
-// Margen de seguridad bajo el límite práctico de longitud de URL de WhatsApp (~2000 caracteres)
-export const WHATSAPP_MENSAJE_MAX_LARGO = 1800;
+// Número de WhatsApp (código de país + número, sin "+" ni espacios).
+// Se puede sobrescribir con VITE_WHATSAPP_NUMERO en un archivo .env
+export const WHATSAPP_NUMERO: string = import.meta.env.VITE_WHATSAPP_NUMERO ?? '56997331565';
 
-// Correo de contacto para cotizaciones. Se puede sobrescribir con VITE_CONTACTO_EMAIL en .env
-export const CONTACTO_EMAIL = import.meta.env.VITE_CONTACTO_EMAIL ?? 'Logistica.jarias@gmail.com';
+// Correo que recibe las cotizaciones. Se puede sobrescribir con VITE_CONTACTO_EMAIL en .env
+export const CONTACTO_EMAIL: string =
+  import.meta.env.VITE_CONTACTO_EMAIL ?? 'Logistica.jarias@gmail.com';
 
-// Límite de seguridad para el largo del link mailto (algunos clientes de correo truncan cerca de 2000 caracteres)
-export const EMAIL_MENSAJE_MAX_LARGO = 1500;
+// Largo máximo del mensaje ya codificado dentro del enlace (una tilde ocupa seis
+// caracteres). Algunos programas de correo cortan los enlaces cerca de los 2.000.
+export const WHATSAPP_ENLACE_MAX = 3000;
+export const EMAIL_ENLACE_MAX = 1800;
+
+export const enlaceWhatsApp = (texto?: string) =>
+  `https://wa.me/${WHATSAPP_NUMERO}${texto ? `?text=${encodeURIComponent(texto)}` : ''}`;

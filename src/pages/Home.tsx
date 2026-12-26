@@ -1,246 +1,234 @@
 import { Link } from 'react-router-dom';
-import { MapPin, Phone, Mail, Clock, CheckCircle2, Package, Warehouse, ShieldCheck, Truck, PackageCheck } from 'lucide-react';
-import { productos } from '../data/productos';
+import { MessageCircle } from 'lucide-react';
+import { productos, type Producto } from '../data/productos';
 import ProductGrid from '../components/product/ProductGrid';
-import Button from '../components/ui/Button';
-import { WHATSAPP_NUMERO } from '../config';
+import Cinta from '../components/ui/Cinta';
+import { boton } from '../components/ui/boton';
+import { CONTACTO_EMAIL, EMPRESA, enlaceWhatsApp } from '../config';
+import { useTitulo } from '../hooks/useTitulo';
+import { buscarProducto, categoriasConTotal, rangoPrecio } from '../utils/catalogo';
+import { formatCLP, plural } from '../utils/format';
 
-const CLIENTES = ['Equans', 'Movistar', 'CGE', 'ENEL', 'Minera Escondida', 'Collahuasi', 'El Abra'];
+const elegir = (ids: string[]) =>
+  ids.map(buscarProducto).filter((p): p is Producto => Boolean(p));
+
+// Prendas formadas en la portada. El alto es relativo al de la fila (--fila);
+// en celulares se muestran solo las tres primeras.
+const FORMACION = [
+  { id: 'prod-023', clase: 'h-[66%]' },
+  { id: 'prod-033', clase: 'h-full' },
+  { id: 'prod-024', clase: 'h-[74%]' },
+  { id: 'prod-019', clase: 'h-[80%] hidden sm:block' },
+  { id: 'prod-037', clase: 'h-[60%] hidden sm:block' },
+];
+
+const DESTACADOS = elegir(['prod-040', 'prod-009', 'prod-017', 'prod-006']);
+
+const VITRINA = [
+  { categoria: 'Parka', imagen: 'prod-023', clase: 'col-span-2 bg-naranja', foto: 'w-1/2' },
+  { categoria: 'Pantalón', imagen: 'prod-020', clase: 'bg-niebla', foto: 'w-2/5' },
+  { categoria: 'Camisa', imagen: 'prod-005', clase: 'bg-niebla', foto: 'w-3/5' },
+  { categoria: 'Polera', imagen: 'prod-039', clase: 'bg-niebla', foto: 'w-3/5' },
+  { categoria: 'Buzo', imagen: 'prod-033', clase: 'bg-niebla', foto: 'w-1/3' },
+  { categoria: 'Chaqueta', imagen: 'prod-010', clase: 'col-span-2 bg-cielo', foto: 'w-1/2' },
+];
+
+const CLIENTES = 'Equans, Movistar, CGE, ENEL, Minera Escondida, Collahuasi y El Abra';
+
+const CIFRAS = [
+  { valor: '15 años', texto: 'liderando operaciones logísticas críticas' },
+  { valor: '3.000 m²', texto: 'de centro de distribución a cargo' },
+  { valor: '+$600 MM', texto: 'en inventario gestionado, con trazabilidad en SAP' },
+];
+
+const PASOS = [
+  { titulo: 'Elige las prendas', texto: 'Busca por tipo de prenda, corte o talla. Cada ficha muestra materiales y precio.' },
+  { titulo: 'Indica cuántas por talla', texto: 'Anota las cantidades de toda la cuadrilla en una sola pantalla.' },
+  { titulo: 'Envía la cotización', texto: 'Sale lista por WhatsApp o correo. Te confirmamos stock, precio final y entrega.' },
+];
 
 export default function Home() {
-  const destacados = productos.slice(0, 4);
+  useTitulo();
+  const enVitrina = new Set(VITRINA.map((v) => v.categoria));
+  const resto = categoriasConTotal.filter((c) => !enVitrina.has(c.id));
 
   return (
-    <div>
-      {/* Hero */}
-      <section className="bg-[#112433] text-white overflow-hidden relative">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
-          {/* Columna texto */}
-          <div className="flex flex-col items-start gap-5">
-            <span className="text-[#FE8900] font-bold text-sm uppercase tracking-wide">
-              15 años abasteciendo a la gran minería y las telecomunicaciones
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight">
-              Ahora, a tu servicio
-            </h1>
-            <p className="text-white/70 leading-relaxed">
-              Soy José Antonio Arias, Ingeniero en Logística. Durante más de 15 años
-              lideré operaciones logísticas críticas para Equans, Movistar, CGE, ENEL y
-              Minera Escondida, Collahuasi y El Abra, gestionando más de $600MM en
-              inventario y un Centro de Distribución de 3.000 m².
-            </p>
-            <p className="text-white font-semibold">
-              Sé lo que cuesta una faena parada por falta de stock.
-            </p>
-            <Link to="/catalogo">
-              <Button variant="primary" size="lg">
-                Ver catálogo completo
-              </Button>
+    <>
+      <section className="overflow-hidden bg-cielo">
+        <div className="contenedor pt-10 sm:pt-14">
+          <h1 className="text-[clamp(2.35rem,6.7vw,6.1rem)] font-black leading-[0.98] tracking-[-0.03em]">
+            <span className="block">Viste a tu cuadrilla.</span>
+            <span className="block">Que la faena no pare.</span>
+          </h1>
+          <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+            <div className="lg:self-center lg:pb-10">
+              <p className="max-w-md text-lg font-medium leading-relaxed sm:text-xl">
+                Ropa de trabajo para minería y telecomunicaciones: {productos.length} modelos, desde
+                primera capa hasta parkas de alta visibilidad.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to="/catalogo" className={boton('naranja')}>
+                  Ver catálogo
+                </Link>
+                <a href={enlaceWhatsApp()} target="_blank" rel="noopener noreferrer" className={boton('linea')}>
+                  <MessageCircle size={20} aria-hidden="true" />
+                  Escribir por WhatsApp
+                </a>
+              </div>
+            </div>
+
+            <ul className="relative z-10 -mb-5 flex h-(--fila) items-end self-end justify-center [--fila:min(60vw,15rem)] sm:[--fila:min(46vw,20rem)] lg:-mb-8 lg:justify-end lg:[--fila:min(29vw,26.5rem,max(20rem,54vh))]">
+              {FORMACION.map(({ id, clase }) => {
+                const p = buscarProducto(id);
+                if (!p?.imagen) return null;
+                return (
+                  <li
+                    key={id}
+                    className={`${clase} relative shrink-0 focus-within:z-10 hover:z-10 not-first:ml-[calc(var(--fila)*-0.16)]`}
+                  >
+                    <Link
+                      to={`/producto/${id}`}
+                      className="group relative block h-full transition-transform duration-300 hover:-translate-y-3 focus-visible:-translate-y-3"
+                    >
+                      <img src={p.imagen} alt={p.nombre} className="h-full w-auto max-w-none object-contain" />
+                      <span className="pointer-events-none absolute bottom-6 left-1/2 w-max max-w-52 -translate-x-1/2 rounded bg-white px-3 py-2 text-sm font-semibold leading-snug opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                        {p.nombre}
+                        <span className="block font-normal">{formatCLP(rangoPrecio(p).min)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+        <Cinta />
+      </section>
+
+      <section className="contenedor py-16 sm:py-24">
+        <h2 className="text-3xl sm:text-5xl">¿Qué necesita tu equipo?</h2>
+        <ul className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-4 lg:grid-cols-4">
+          {VITRINA.map((v) => {
+            const cat = categoriasConTotal.find((c) => c.id === v.categoria);
+            const foto = buscarProducto(v.imagen)?.imagen;
+            if (!cat) return null;
+            return (
+              <li key={v.categoria} className={v.clase}>
+                <Link
+                  to={`/catalogo?categoria=${encodeURIComponent(cat.id)}`}
+                  className="group relative block h-56 overflow-hidden p-4 sm:h-80 sm:p-6"
+                >
+                  <span className="relative z-10 block text-xl font-extrabold [font-stretch:112%] group-hover:underline underline-offset-4 sm:text-2xl">
+                    {cat.nombre}
+                  </span>
+                  <span className="relative z-10 block text-sm sm:text-base">{plural(cat.total, 'modelo', 'modelos')}</span>
+                  {foto && (
+                    <img
+                      src={foto}
+                      alt=""
+                      loading="lazy"
+                      className={`absolute -bottom-6 right-3 max-h-[82%] ${v.foto} object-contain object-bottom sm:right-6`}
+                    />
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-1">
+          <span className="text-acero">También tenemos</span>
+          {resto.map((c) => (
+            <Link
+              key={c.id}
+              to={`/catalogo?categoria=${encodeURIComponent(c.id)}`}
+              className="py-2 font-semibold underline decoration-borde decoration-2 underline-offset-4 hover:decoration-tinta"
+            >
+              {c.nombre}
             </Link>
-          </div>
-
-          {/* Columna panel de cifras */}
-          <div className="grid grid-cols-2 gap-4 relative z-10">
-            <div className="group bg-white/5 border border-white/10 hover:border-[#0098C9]/50 hover:bg-white/10 rounded-2xl p-4 sm:p-6 backdrop-blur-sm transition-all duration-300">
-              <div className="w-11 h-11 rounded-xl bg-[#0098C9]/15 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                <Warehouse size={22} className="text-[#0098C9]" />
-              </div>
-              <p className="text-xl sm:text-2xl font-extrabold">3.000 m²</p>
-              <p className="text-xs text-white/60 mt-1">Centro de distribución operado</p>
-            </div>
-            <div className="group bg-white/5 border border-white/10 hover:border-[#0098C9]/50 hover:bg-white/10 rounded-2xl p-4 sm:p-6 backdrop-blur-sm transition-all duration-300">
-              <div className="w-11 h-11 rounded-xl bg-[#0098C9]/15 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                <Package size={22} className="text-[#0098C9]" />
-              </div>
-              <p className="text-xl sm:text-2xl font-extrabold">$600MM+</p>
-              <p className="text-xs text-white/60 mt-1">En inventario gestionado</p>
-            </div>
-            <div className="group bg-white/5 border border-white/10 hover:border-[#FE8900]/50 hover:bg-white/10 rounded-2xl p-4 sm:p-6 backdrop-blur-sm transition-all duration-300">
-              <div className="w-11 h-11 rounded-xl bg-[#FE8900]/15 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                <ShieldCheck size={22} className="text-[#FE8900]" />
-              </div>
-              <p className="text-xl sm:text-2xl font-extrabold">15 años</p>
-              <p className="text-xs text-white/60 mt-1">De experiencia en terreno</p>
-            </div>
-            <div className="group bg-white/5 border border-white/10 hover:border-[#FE8900]/50 hover:bg-white/10 rounded-2xl p-4 sm:p-6 backdrop-blur-sm transition-all duration-300">
-              <div className="w-11 h-11 rounded-xl bg-[#FE8900]/15 flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
-                <CheckCircle2 size={22} className="text-[#FE8900]" />
-              </div>
-              <p className="text-xl sm:text-2xl font-extrabold">SAP</p>
-              <p className="text-xs text-white/60 mt-1">Estándar de trazabilidad</p>
-            </div>
-          </div>
-        </div>
-
-        {/* Fondo tipo plano técnico + manchas de color */}
-        <svg
-          className="absolute inset-0 w-full h-full opacity-[0.07]"
-          aria-hidden="true"
-        >
-          <defs>
-            <pattern id="grid-hero" width="40" height="40" patternUnits="userSpaceOnUse">
-              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1" />
-            </pattern>
-          </defs>
-          <rect width="100%" height="100%" fill="url(#grid-hero)" />
-        </svg>
-        <div className="absolute -right-24 -bottom-24 w-96 h-96 rounded-full bg-[#0098C9]/15 blur-3xl" />
-        <div className="absolute -left-24 -top-24 w-72 h-72 rounded-full bg-[#FE8900]/15 blur-3xl" />
-        <div className="absolute top-1/2 right-1/4 w-64 h-64 rounded-full bg-[#0098C9]/5 blur-3xl" />
+          ))}
+        </p>
       </section>
 
-      {/* Clientes / credibilidad */}
-      <section className="bg-[#0098C9]/5 border-b border-[#112433]/8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
-          <p className="text-xs text-[#112433]/50 uppercase tracking-wide mb-3 text-center">
-            Experiencia liderando operaciones para
-          </p>
-          <div className="flex flex-wrap justify-center gap-x-8 gap-y-2">
-            {CLIENTES.map((c) => (
-              <span key={c} className="text-sm font-semibold text-[#112433]/60">
-                {c}
-              </span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Destacados */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-2xl font-bold text-[#112433]">Productos destacados</h2>
-          <Link to="/catalogo" className="text-sm font-medium text-[#0098C9] hover:underline">
-            Ver todos →
+      <section className="contenedor pb-16 sm:pb-24">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-3xl sm:text-4xl">Para el terreno y para la oficina</h2>
+          <Link to="/catalogo" className="py-2 font-bold underline decoration-2 underline-offset-4">
+            Ver los {productos.length} modelos
           </Link>
         </div>
-        <ProductGrid productos={destacados} />
+        <div className="mt-8">
+          <ProductGrid productos={DESTACADOS} />
+        </div>
       </section>
 
-      {/* Propuesta de valor / servicio logístico */}
-      <section className="bg-[#F5F9FB] border-y border-[#112433]/8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-          <span className="text-[#0098C9] font-semibold text-sm uppercase tracking-wide">
-            ARIAS Supply &amp; Logistics
-          </span>
-          <h2 className="text-3xl font-bold text-[#112433] mt-2 mb-6 max-w-2xl">
-            EPP certificado, uniformes, herramientas y equipos, con un servicio logístico
-            que no falla
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
-            {[
-              { texto: 'Stock crítico asegurado', icono: PackageCheck, color: '#0098C9' },
-              { texto: 'Entrega en terreno y faena', icono: Truck, color: '#FE8900' },
-              { texto: 'Trazabilidad total con estándar SAP', icono: ShieldCheck, color: '#0098C9' },
-            ].map(({ texto, icono: Icono, color }) => (
-              <div
-                key={texto}
-                className="group relative bg-white rounded-2xl shadow-sm hover:shadow-lg p-5 pt-6 border border-[#112433]/5 overflow-hidden transition-all duration-300 hover:-translate-y-1"
-              >
-                <div
-                  className="absolute top-0 left-0 right-0 h-1"
-                  style={{ backgroundColor: color }}
-                />
-                <div
-                  className="w-11 h-11 rounded-xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform"
-                  style={{ backgroundColor: `${color}18` }}
-                >
-                  <Icono size={22} style={{ color }} />
-                </div>
-                <p className="text-sm font-semibold text-[#112433]">{texto}</p>
+      <section className="sobre-tinta bg-tinta text-white">
+        <div className="contenedor grid gap-12 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className="text-3xl sm:text-5xl">Sé lo que cuesta una faena parada por falta de stock.</h2>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/85">
+              Soy {EMPRESA.responsable}, ingeniero en logística. Durante más de 15 años lideré
+              operaciones para {CLIENTES}.
+            </p>
+            <p className="mt-4 max-w-xl text-lg leading-relaxed text-white/85">
+              Hoy pongo esa experiencia a tu servicio: stock crítico asegurado, entrega en terreno y
+              faena, y trazabilidad total. No somos un vendedor más, trabajamos de logístico a
+              logístico.
+            </p>
+          </div>
+          <dl className="self-end">
+            {CIFRAS.map((c) => (
+              <div key={c.valor} className="grid gap-x-6 border-t border-white/25 py-5 sm:grid-cols-[12rem_1fr] sm:items-baseline">
+                <dt className="text-3xl font-extrabold [font-stretch:112%]">{c.valor}</dt>
+                <dd className="text-lg text-white/85">{c.texto}</dd>
               </div>
             ))}
-          </div>
-
-          <p className="text-[#112433]/70 leading-relaxed max-w-3xl">
-            No somos un vendedor más. Somos tu socio logístico, de logístico a logístico.
-            Con más de $600MM en inventario gestionado y experiencia en Centros de
-            Distribución de 3.000 m², entendemos lo que realmente cuesta una faena
-            detenida por falta de stock — y trabajamos para que eso nunca te pase.
-          </p>
+          </dl>
         </div>
       </section>
 
-      {/* Contacto y ubicación */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
-        <span className="text-[#0098C9] font-semibold text-sm uppercase tracking-wide">
-          Contacto
-        </span>
-        <h2 className="text-3xl font-bold text-[#112433] mt-2 mb-8">
-          Conversemos sobre tu proyecto
-        </h2>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-          {/* Datos de contacto */}
-          <div className="flex flex-col gap-5">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#F5F9FB] flex items-center justify-center flex-shrink-0">
-                <Phone size={18} className="text-[#0098C9]" />
-              </div>
+      <section id="como-cotizar" className="contenedor py-16 sm:py-24">
+        <h2 className="text-3xl sm:text-5xl">Cotiza en tres pasos</h2>
+        <ol className="mt-10 grid gap-10 md:grid-cols-3">
+          {PASOS.map((p, i) => (
+            <li key={p.titulo} className="flex gap-4">
+              <span aria-hidden="true" className="text-5xl font-black leading-none text-cielo [font-stretch:115%]">{i + 1}</span>
               <div>
-                <p className="text-sm text-[#112433]/50">Teléfono</p>
-                <p className="font-medium text-[#112433]">+56 9 9733 1565</p>
+                <h3 className="text-xl">{p.titulo}</h3>
+                <p className="mt-2 leading-relaxed text-acero">{p.texto}</p>
               </div>
-            </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#F5F9FB] flex items-center justify-center flex-shrink-0">
-                <Mail size={18} className="text-[#0098C9]" />
-              </div>
-              <div>
-                <p className="text-sm text-[#112433]/50">Correo</p>
-                <p className="font-medium text-[#112433]">contacto@ariasupplylogistics.cl</p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#F5F9FB] flex items-center justify-center flex-shrink-0">
-                <MapPin size={18} className="text-[#0098C9]" />
-              </div>
-              <div>
-                <p className="text-sm text-[#112433]/50">Dirección</p>
-                <p className="font-medium text-[#112433]">
-                  Av. Ejemplo 1234, Santiago, Chile
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-lg bg-[#F5F9FB] flex items-center justify-center flex-shrink-0">
-                <Clock size={18} className="text-[#0098C9]" />
-              </div>
-              <div>
-                <p className="text-sm text-[#112433]/50">Horario</p>
-                <p className="font-medium text-[#112433]">Lunes a viernes, 9:00 - 18:00</p>
-              </div>
-            </div>
-
-            <a
-              href={`https://wa.me/${WHATSAPP_NUMERO}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-2"
-            >
-              <Button variant="primary" size="md">
-                Escribir por WhatsApp
-              </Button>
+      <section id="contacto" className="bg-niebla">
+        <div className="contenedor grid gap-10 py-16 sm:py-20 lg:grid-cols-2 lg:items-center">
+          <div>
+            <h2 className="text-3xl sm:text-5xl">¿Necesitas algo que no está en el catálogo?</h2>
+            <p className="mt-4 max-w-lg text-lg text-acero">
+              Cuéntanos qué prendas, cuántas y dónde se entregan.
+            </p>
+            <a href={enlaceWhatsApp()} target="_blank" rel="noopener noreferrer" className={boton('naranja', 'mt-7')}>
+              <MessageCircle size={20} aria-hidden="true" />
+              Escribir por WhatsApp
             </a>
           </div>
-
-          {/* Mapa */}
-          <div className="rounded-2xl overflow-hidden border border-[#112433]/10 min-h-[320px]">
-            <iframe
-              title="Ubicación ARIAS Supply & Logistics"
-              src="https://www.google.com/maps?q=Santiago,Chile&output=embed"
-              width="100%"
-              height="100%"
-              style={{ border: 0, minHeight: 320 }}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-            />
-          </div>
+          <dl className="grid gap-5 text-lg">
+            <div>
+              <dt className="text-base text-acero">Teléfono</dt>
+              <dd><a className="font-bold hover:underline" href={`tel:${EMPRESA.telefono.replace(/\s/g, '')}`}>{EMPRESA.telefono}</a></dd>
+            </div>
+            <div>
+              <dt className="text-base text-acero">Correo</dt>
+              <dd><a className="break-all font-bold hover:underline" href={`mailto:${CONTACTO_EMAIL}`}>{CONTACTO_EMAIL}</a></dd>
+            </div>
+            <div>
+              <dt className="text-base text-acero">Horario</dt>
+              <dd className="font-bold">{EMPRESA.horario}</dd>
+            </div>
+          </dl>
         </div>
       </section>
-    </div>
+    </>
   );
 }

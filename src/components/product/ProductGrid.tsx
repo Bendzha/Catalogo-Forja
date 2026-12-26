@@ -3,27 +3,15 @@ import ProductCard from './ProductCard';
 
 interface ProductGridProps {
   productos: Producto[];
+  className?: string;
 }
 
-export default function ProductGrid({ productos }: ProductGridProps) {
-  if (productos.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center py-20 text-center">
-        <p className="text-lg font-semibold text-[#3D332E]">
-          No encontramos productos con esos filtros
-        </p>
-        <p className="text-sm text-[#3D332E]/50 mt-1">
-          Prueba ajustando la categoría, el género o el texto de búsqueda.
-        </p>
-      </div>
-    );
-  }
-
+export default function ProductGrid({ productos, className = 'lg:grid-cols-4' }: ProductGridProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+    <ul className={`grid grid-cols-2 gap-x-3 gap-y-9 sm:gap-x-5 ${className}`}>
       {productos.map((producto) => (
         <ProductCard key={producto.id} producto={producto} />
       ))}
-    </div>
+    </ul>
   );
 }
